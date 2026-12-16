@@ -3,10 +3,14 @@ name: Build Attendance APK
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 jobs:
   build:
+    permissions:
+      contents: write
     runs-on: ubuntu-24.04
 
     steps:
@@ -32,4 +36,11 @@ jobs:
           name: AttendanceTracker-APK
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
-          
+      - name: Publish direct APK
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk AttendanceTracker.apk
+          gh release view android-latest >/dev/null 2>&1 || gh release create android-latest --title "AttendanceTracker Android" --notes "Latest successful Android debug build." --target "$GITHUB_SHA"
+          gh release upload android-latest AttendanceTracker.apk --clobber

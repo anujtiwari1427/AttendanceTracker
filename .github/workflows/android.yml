@@ -27,6 +27,12 @@ jobs:
         with:
           gradle-version: '8.9'
 
+      - name: Check Excel export
+        run: |
+          mkdir -p "$RUNNER_TEMP/check"
+          javac -d "$RUNNER_TEMP/check" app/src/main/java/com/attendance/tracker/Workbook.java checks/WorkbookCheck.java
+          java -cp "$RUNNER_TEMP/check" com.attendance.tracker.WorkbookCheck
+
       - name: Build APK
         run: gradle assembleDebug
 

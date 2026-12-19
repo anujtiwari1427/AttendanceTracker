@@ -133,7 +133,8 @@ public class MainActivity extends Activity {
    List<String[]> rows=reportRows();
    int[] x={30,235,320,425,512,590,663,720,812};
    android.graphics.Paint paint=new android.graphics.Paint(1);
-   try(android.graphics.pdf.PdfDocument doc=new android.graphics.pdf.PdfDocument()){
+   android.graphics.pdf.PdfDocument doc=new android.graphics.pdf.PdfDocument();
+   try{
      for(int start=1,page=1;start<Math.max(2,rows.size());start+=17,page++){
        android.graphics.pdf.PdfDocument.Page sheet=doc.startPage(
          new android.graphics.pdf.PdfDocument.PageInfo.Builder(842,595,page).create());
@@ -161,7 +162,7 @@ public class MainActivity extends Activity {
        doc.finishPage(sheet);
      }
      doc.writeTo(out);
-   }
+   }finally{doc.close();}
  }
 
  protected void onActivityResult(int req,int result,Intent data){
